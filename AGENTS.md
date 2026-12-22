@@ -10,8 +10,9 @@ which must be public), returns the result, and the model speaks it.
 
 - **`server/`** — Python FastAPI agent backend (:8000). Owns Agora token
   generation, agent session lifecycle, **and** the FastMCP server mounted at
-  `/mcp` (same process, same port). SDK: `agora-agents>=2.10.0`
-  (`import agora_agent`).
+  `/mcp` (same process, same port). SDK: `agora-agents==3.0.0b1`
+  (`import agora_agent`), which calls the V3 Platform API
+  (`https://agents.api.agora.io`). The V2 version lives on the `v2` branch.
 - **`web/`** — Next.js frontend (:3000), resynced from the base quickstart with
   MCP branding.
 - Auth: Token007 from `AGORA_APP_ID` + `AGORA_APP_CERTIFICATE`. Pipeline mode is
@@ -44,7 +45,12 @@ which must be public), returns the result, and the model speaks it.
   MCP module imported into `server.py` and mounted via `app.mount("/", ...)`.
 - `MCP_ENDPOINT` is required and must be public; there is no localhost default.
 - Use typed `McpServerConfig`; omit transport to exercise the SDK's
-  `streamable_http` default.
+  `streamable_http` default. On V3 it is sent as `llm.mcp_servers` or
+  `mllm.mcp_servers`; there is no `with_tools()` or `enable_tools` flag.
+- MCP server names must match `^[A-Za-z0-9]{1,48}$` (`time`, not `time_server`).
+  Tool names returned by the MCP server may use underscores.
+- Realtime mode uses `turn_detection: {"type": "server_vad"}` on the MLLM.
+- MCP tools load about 2–3 s after the session reports `running`.
 - `OPENAI_API_KEY` and `OPENAI_BASE_URL` are optional Pipeline BYO settings;
   `OPENAI_REALTIME_API_KEY` is required only for Realtime mode.
 - Use `ngrok http 8000` (not 8001) — the MCP endpoint is now on the same port as

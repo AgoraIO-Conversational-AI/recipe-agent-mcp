@@ -16,6 +16,13 @@ endpoint. Realtime mode uses the separate `OPENAI_REALTIME_API_KEY`. The mock
 `get_time` tool needs no external credentials; replace it in
 `server/src/mcp_server.py`.
 
+The backend uses the V3 Platform API (`agora-agents==3.0.0b1`, `https://agents.api.agora.io`).
+MCP servers go on `llm.mcp_servers` (Pipeline) or `mllm.mcp_servers` (Realtime);
+V3 needs no separate tool flag.
+
+> Looking for the V2 engine version? See the `v2` branch, or run
+> `agora init --engine-version 2` with the Agora CLI.
+
 **Distinct from `recipe-agent-tool-calling`**: in that recipe the tools run
 inside the `llm/` endpoint. Here Agora orchestrates them via the MCP protocol —
 the selected OpenAI path issues a tool call, Agora invokes `MCP_ENDPOINT`, and
@@ -160,7 +167,7 @@ both. See [ARCHITECTURE.md](./ARCHITECTURE.md).
 - The `/api/get_config` · `/api/startAgent` · `/api/stopAgent` contract between
   the web client and the backend (Next rewrites, no Route Handlers).
 - Selectable managed OpenAI Pipeline and OpenAI Realtime MLLM paths with typed
-  `mcp_servers` configuration and tool execution enabled.
+  `mcp_servers` configuration (`llm.mcp_servers` or `mllm.mcp_servers` on V3).
 - A **zero-key mock** MCP server mounted in-process; default Pipeline mode runs
   with no LLM API key and only one port to expose.
 
@@ -170,7 +177,10 @@ both. See [ARCHITECTURE.md](./ARCHITECTURE.md).
    backend mints an Agora token from `AGORA_APP_ID` + `AGORA_APP_CERTIFICATE`.
 2. The browser joins the RTC channel, then calls `/api/startAgent` with
    `agentMode`; the backend attaches `mcp_servers` to managed OpenAI in Pipeline
-   mode or OpenAI Realtime MLLM in Realtime mode.
+   mode (`llm.mcp_servers`) or to the OpenAI Realtime MLLM in Realtime mode
+   (`mllm.mcp_servers`, with `turn_detection: {type: "server_vad"}`).
+   Agora loads the MCP tools about 2–3 s after the session starts, so a request
+   in the first moments may be answered without them.
 3. Pipeline mode uses managed Deepgram STT and MiniMax TTS. Realtime mode handles
    audio directly in the MLLM.
 4. When the model emits a tool call (e.g. `get_time`), Agora cloud issues a
