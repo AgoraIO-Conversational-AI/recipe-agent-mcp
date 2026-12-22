@@ -1,7 +1,7 @@
 """Construction smoke: the real AgoraAgent is built and a session is created (SDK session faked).
 
 Closes the gap where the rest of the suite stubs the whole Agent (FakeAgent) and never
-exercises AgoraAgent construction — the exact path that agora-agents 2.3.x changed.
+exercises AgoraAgent construction — the path the V3 Platform API migration changed.
 """
 import asyncio
 import sys
@@ -31,7 +31,7 @@ def test_start_constructs_real_agent_and_returns_shape(fake_env, monkeypatch):
         captured["remote_uids"] = kwargs.get("remote_uids")
         captured["llm"] = self.llm
         captured["mllm"] = self.mllm
-        captured["advanced_features"] = self.advanced_features
+        captured["turn_detection"] = self.turn_detection
         return FakeSession()
 
     from agora_agent.agentkit import Agent as AgoraAgent
@@ -51,7 +51,8 @@ def test_start_constructs_real_agent_and_returns_shape(fake_env, monkeypatch):
         == "https://api.openai.com/v1/chat/completions"
     )
     assert captured["llm"]["mcp_servers"][0]["transport"] == "streamable_http"
-    assert captured["advanced_features"]["enable_tools"] is True
+    # V3 has no enable_tools flag: MCP servers on the LLM enable tool calling.
+    assert captured["turn_detection"]["start_of_speech"]["type"] == "vad"
 
 
 def test_start_constructs_realtime_agent_with_mcp(fake_env, monkeypatch):
@@ -67,7 +68,7 @@ def test_start_constructs_realtime_agent_with_mcp(fake_env, monkeypatch):
     def fake_create_async_session(self, **kwargs):
         captured["llm"] = self.llm
         captured["mllm"] = self.mllm
-        captured["advanced_features"] = self.advanced_features
+        captured["turn_detection"] = self.turn_detection
         return FakeSession()
 
     from agora_agent.agentkit import Agent as AgoraAgent
@@ -85,7 +86,7 @@ def test_start_constructs_realtime_agent_with_mcp(fake_env, monkeypatch):
     assert captured["mllm"]["params"]["model"] == "gpt-realtime"
     assert captured["mllm"]["mcp_servers"][0]["transport"] == "streamable_http"
     assert "mcp_servers" not in captured["mllm"].get("params", {})
-    assert captured["advanced_features"]["enable_tools"] is True
+    assert captured["mllm"]["turn_detection"].type == "server_vad"
 
 
 def test_pipeline_remains_managed_without_openai_api_key(fake_env, monkeypatch):

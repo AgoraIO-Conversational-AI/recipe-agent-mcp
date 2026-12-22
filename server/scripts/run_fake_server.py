@@ -13,8 +13,8 @@ class FakeAgent:
         channel_name: str,
         agent_uid: int,
         user_uid: int,
-        output_audio_codec=None,
         agent_mode="pipeline",
+        **kwargs,
     ):
         if not channel_name or agent_uid <= 0 or user_uid <= 0:
             raise ValueError("channel_name, agent_uid, and user_uid must be valid")

@@ -6,8 +6,12 @@ the mcp recipe. It is the service the web client reaches through the Next.js
 
 ## What's different from the base quickstart
 
-The SDK attaches typed `mcp_servers` configuration to managed `OpenAI` in the
-default Pipeline mode or to `OpenAIRealtime` in Realtime mode. When the model
+The backend uses the V3 Platform API (`agora-agents==3.0.0b1`). The SDK attaches
+typed `mcp_servers` configuration to managed `OpenAI` in the default Pipeline
+mode (`llm.mcp_servers`) or to `OpenAIRealtime` in Realtime mode
+(`mllm.mcp_servers`, with `turn_detection: {type: "server_vad"}`). V3 has no
+separate tool flag. MCP server names must be alphanumeric (`time`), while the
+tool names the MCP server returns (`get_time`) can use underscores. When the model
 emits a tool call, Agora cloud POSTs to `MCP_ENDPOINT` (streamable-http
 transport), receives the result, and the model speaks it. The FastMCP server is
 mounted at `/mcp` in this same process — no separate service or port needed.
@@ -50,6 +54,11 @@ Optional:
 - `GET /get_config` — token + channel/UID config
 - `POST /startAgent` — start an agent session; `agentMode` is `pipeline` or `realtime`
 - `POST /stopAgent` — stop an agent session
+
+`/get_config` returns a one-hour RTC + RTM client token (it cannot call the
+Conversational AI REST API). Channel names are limited to 64 UTF-8 bytes and
+UIDs to 2147483647. `/startAgent` still accepts a legacy
+`parameters.output_audio_codec` and ignores it; V3 has no such setting.
 
 The repo-root `bun run verify:web:api` exercises these routes through the Next
 proxy using a fake agent (`scripts/run_fake_server.py`), so no live Agora

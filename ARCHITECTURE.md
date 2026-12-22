@@ -14,7 +14,7 @@ Browser
 Next.js  (rewrites /api/* → AGENT_BACKEND_URL)
   ▼
 Agent backend (server/, :8000)
-  │  builds selected OpenAI path with typed McpServerConfig
+  │  starts a V3 session; typed McpServerConfig on llm.mcp_servers / mllm.mcp_servers
   │  also serves FastMCP at /mcp (same uvicorn, same port)
   ▼
 Agora ConvoAI Cloud
